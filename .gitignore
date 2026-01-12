@@ -37,9 +37,12 @@ ENV/
 *~
 
 # Data
+/data/*.csv
+/data/*.json
+/data/*.pkl
+!/data/README.md
 /data/raw/
 /data/processed/
-!/data/README.md
 
 # Models
 /models/*
