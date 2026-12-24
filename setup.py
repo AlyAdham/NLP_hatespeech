@@ -7,7 +7,6 @@ setup(
     name="hatespeech-detection",
     version="0.1.0",
     author="Aly Adham",
-    author_email="your.email@example.com",
     description="A deep learning-based hate speech detection system",
     long_description=long_description,
     long_description_content_type="text/markdown",

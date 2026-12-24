@@ -1,86 +1,44 @@
-# Hate Speech Detection System
+# Hate speech detection
 
-This project implements a deep learning-based hate speech detection system using various transformer-based models. The system can classify text into different categories of hate speech, offensive language, or neutral content.
+Fine-tunes several BERT-family models to classify short texts as hate speech or not, and compares them.
 
-## Features
+> The dataset contains offensive language.
 
-- Multiple pre-trained models (BERT, RoBERTa, DistilBERT, BERTweet)
-- Data preprocessing and cleaning pipeline
-- Model training and evaluation
-- Interactive inference
-- Performance visualization
+## Data
 
-## Installation
+- [Davidson et al.](https://github.com/t-davidson/hate-speech-and-offensive-language): labelled tweets
+- [Measuring Hate Speech](https://huggingface.co/datasets/ucberkeley-dlab/measuring-hate-speech), UC Berkeley
 
-1. Clone the repository:
-```bash
-git clone https://github.com/AlyAdham/NLP_hatespeech.git
-cd NLP_hatespeech
-```
+Combined split: 31,652 training, 3,956 validation and 3,957 test examples.
 
-2. Create and activate a virtual environment:
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
+## Results
 
-3. Install dependencies:
+| Model | Precision | Recall | F1 | Accuracy |
+|---|---|---|---|---|
+| BERTweet-large | 77% | 62% | 69% | 81% |
+| DistilRoBERTa | 75% | 62% | 68% | 81% |
+| BERT base | 74% | 62% | 68% | 77% |
+| BERTweet base | 66% | 62% | 64% | 75% |
+| DistilBERT | 60% | 66% | 62% | 77% |
+| FastText (baseline) | 68% | 50% | 58% | 75% |
+
+These are recorded from earlier training runs; the checkpoints are not in the repository. The best models still miss about 38% of hate speech, so recall is the main thing to improve.
+
+## Run it
+
 ```bash
 pip install -r requirements.txt
+(cd src && python download_datasets.py)
+python src/preprocess.py --input data/processed/davidson_processed.csv --output data/processed/davidson_cleaned.csv --text-column tweet
+python src/preprocess.py --input data/processed/berkeley_processed.csv --output data/processed/berkeley_cleaned.csv
+python src/train.py
+python src/inference.py --model bert --text "your text here"
 ```
 
-## Usage
+`train_roberta.py`, `train_distilbert.py` and `train_bertweet.py` train the other models. `python dashboard/terminal_dashboard.py` prints the results table.
 
-### Data Preparation
-1. Place your dataset in the `data/` directory
-2. Run the preprocessing script:
-```bash
-python src/preprocess.py
-```
-
-### Training
-Train a model using the following command:
-```bash
-python src/train.py --model bert --epochs 5 --batch_size 32
-```
-
-### Evaluation
-Evaluate a trained model:
-```bash
-python src/evaluate.py --model bert --model_path models/bert_best_model.pt
-```
-
-### Interactive Inference
-Run the interactive inference script:
-```bash
-python src/inference.py --model bert --model_path models/bert_best_model.pt
-```
-
-## Project Structure
-```
-NLP_hatespeech/
-├── data/                   # Datasets (raw and processed)
-├── models/                 # Saved model checkpoints
-├── notebooks/              # Jupyter notebooks for analysis
-├── src/                    # Source code
-│   ├── data_collection.py  # Data downloading utilities
-│   ├── preprocess.py       # Data preprocessing
-│   ├── models.py           # Model definitions
-│   ├── train.py            # Training script
-│   ├── evaluate.py         # Evaluation script
-│   └── inference.py        # Inference utilities
-├── .gitignore
-├── requirements.txt
-└── README.md
-```
-
-## Models
-
-- BERT: Bidirectional Encoder Representations from Transformers
-- RoBERTa: Robustly optimized BERT approach
-- DistilBERT: Distilled version of BERT (smaller, faster)
-- BERTweet: Pre-trained model for English Tweets
+`inference.py` also checks a short list of explicit phrases before using the model. The results above are for the models alone.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+MIT
